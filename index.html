@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Classic Pinoy Snacks Order Form</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        margin: 20px;
+    }
+    hr {
+        margin: 30px 0;
+    }
+    img {
+        max-width: 200px;
+        max-height: 150px;
+        display: block;
+        margin: 10px 0;
+    }
+</style>
+</head>
+<body>
+
+<h1>Classic Pinoy Snacks</h1>
+
+<h2>Nooda Crunch - ₱7</h2>
+<img src="https://pbs.twimg.com/media/Dqlry-IU4AAOs3g.jpg" alt="Nooda Crunch">
+<form id="noodaForm" onsubmit="processOrder(event, 'nooda', 7)">
+    <label for="noodaQuantity">Quantity:</label>
+    <input type="number" id="noodaQuantity" name="quantity" min="1" value="1" required />
+    <br /><br />
+    <label for="noodaCash">Cash (₱):</label>
+    <input type="number" id="noodaCash" name="cash" min="1" step="any" required />
+    <br /><br />
+    <button type="submit">Purchase</button>
+</form>
+<p id="noodaResult"></p>
+
+<hr>
+
+<h2>Inasal - ₱1</h2>
+<img src="https://scontent.fmnl30-3.fna.fbcdn.net/v/t1.6435-9/190676501_1206566766448301_7608672176824541471_n.jpg?_nc_cat=108&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFk8NMRBLU5iGgxRDJyokMskRTcjS1YmYyRFNyNLViZjAUFvzrclGjLc04VXACRZcVjfBQ6dzrir70uTh7nn7rd&_nc_ohc=p1xENC_I-3kQ7kNvwF5m-dA&_nc_oc=AdmfPfrOJNZ7-y1SSX4JNmR0GjsrDrgHS1r1CQh87xk7-Yo6Q-nLHZt8mQO6G1Ufi7o&_nc_zt=23&_nc_ht=scontent.fmnl30-3.fna&_nc_gid=QJ5URXWB6HRbbmSVaWrFJA&oh=00_AffNHJmLJBMtLN9e3CbTU_NYhb-V9wkGdOVs8yM91FUP-g&oe=691953FC" alt="Inasal">
+<form id="inasalForm" onsubmit="processOrder(event, 'inasal', 1)">
+    <label for="inasalQuantity">Quantity:</label>
+    <input type="number" id="inasalQuantity" name="quantity" min="1" value="1" required />
+    <br /><br />
+    <label for="inasalCash">Cash (₱):</label>
+    <input type="number" id="inasalCash" name="cash" min="1" step="any" required />
+    <br /><br />
+    <button type="submit">Purchase</button>
+</form>
+<p id="inasalResult"></p>
+
+<hr>
+
+<h2>Sweet Corn - ₱1</h2>
+<img src="https://mrfunanimous.wordpress.com/wp-content/uploads/2013/01/regent-sweet-corn-snacks-2.jpg" alt="Sweet Corn">
+<form id="cornForm" onsubmit="processOrder(event, 'corn', 1)">
+    <label for="cornQuantity">Quantity:</label>
+    <input type="number" id="cornQuantity" name="quantity" min="1" value="1" required />
+    <br /><br />
+    <label for="cornCash">Cash (₱):</label>
+    <input type="number" id="cornCash" name="cash" min="1" step="any" required />
+    <br /><br />
+    <button type="submit">Purchase</button>
+</form>
+<p id="cornResult"></p>
+
+<script>
+async function processOrder(event, snackName, price) {
+    event.preventDefault();
+    
+    const formId = snackName + 'Form';
+    const resultId = snackName + 'Result';
+    
+    const quantity = document.getElementById(snackName + 'Quantity').value.trim();
+    const cash = document.getElementById(snackName + 'Cash').value.trim();
+    
+    const data = {
+        snack: snackName,
+        price: price,
+        quantity: quantity,
+        cash: cash
+    };
+    
+    try {
+        const response = await fetch('process_order.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        });
+
+        const result = await response.json();
+        
+        console.log(result);
+        
+        if (response.ok) {
+            if (result.success) {
+                document.getElementById(resultId).textContent = 
+                    `Transaction successful! Your change is ₱${result.change}`;
+            } else {
+                document.getElementById(resultId).textContent = 'Error: ' + result.message;
+            }
+        } else {
+            document.getElementById(resultId).textContent = 'Error: ' + result.message;
+        }
+    } catch (error) {
+        document.getElementById(resultId).textContent = 'Fetch error: ' + error.message;
+    }
+}
+</script>
+
+</body>
+</html>
